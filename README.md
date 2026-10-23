@@ -1,2 +1,56 @@
 mlops-projekt
 99494
+
+
+
+
+
+
+
+(.venv) C:\Users\Szymon\Desktop\Pliki\2_sem_m\archutekturaChmurowa\mlops-projekt>powershell -Command "Measure-Command {pip install numpy scikit-learn }"
+
+[notice] A new release of pip is available: 25.3 -> 26.2.1
+[notice] To update, run: python.exe -m pip install --upgrade pip
+
+
+Days              : 0
+Hours             : 0
+Minutes           : 1
+Seconds           : 24
+Milliseconds      : 508
+Ticks             : 845081403
+TotalDays         : 0,000978103475694444
+TotalHours        : 0,0234744834166667
+TotalMinutes      : 1,408469005
+TotalSeconds      : 84,5081403
+TotalMilliseconds : 84508,1403
+
+
+
+
+uv czas
+
+
+C:\Users\Szymon\Desktop\Pliki\2_sem_m\archutekturaChmurowa\mlops-projekt>powershell -Command "Measure-Command {uv pip install -r requirements.txt }"
+Resolved 7 packages in 514ms
+Installed 7 packages in 1.76s
+ + cloudpickle==3.1.2
+ + joblib==1.6.0
+ + narwhals==2.26.0
+ + numpy==2.5.3
+ + scikit-learn==1.9.1
+ + scipy==1.18.1
+ + threadpoolctl==3.7.0
+
+
+Days              : 0
+Hours             : 0
+Minutes           : 0
+Seconds           : 3
+Milliseconds      : 444
+Ticks             : 34444908
+TotalDays         : 3,98667916666667E-05
+TotalHours        : 0,000956803
+TotalMinutes      : 0,05740818
+TotalSeconds      : 3,4444908
+TotalMilliseconds : 3444,4908
