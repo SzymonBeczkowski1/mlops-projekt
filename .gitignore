@@ -6,3 +6,4 @@ mlruns/
 .env
 mlartifacts/
 confusion_matrix.png
+optuna.db

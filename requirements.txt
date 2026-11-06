@@ -6,3 +6,6 @@ matplotlib
 pandas
 mlflow==3.14.0
 optuna-integration
+ruff
+pytest
+pre-commit
