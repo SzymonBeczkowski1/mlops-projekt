@@ -1,0 +1,111 @@
+from contextlib import asynccontextmanager
+
+import mlflow.sklearn
+import numpy as np
+from fastapi import FastAPI
+from mlflow.tracking import MlflowClient
+from pydantic import BaseModel, Field
+
+MLFLOW_URI = "http://127.0.0.1:5000"
+NAZWA_MODELU = "klasyfikator-nowotworu"
+ALIAS_MODELU = "champion"
+LICZBA_CECH = 30
+
+
+class ZadaniePredykcji(BaseModel):
+    cechy: list[float] = Field(
+        ...,
+        min_length=LICZBA_CECH,
+        max_length=LICZBA_CECH,
+        description="Wektor cech pojedynczej obserwacji",
+    )
+
+
+class OdpowiedzPredykcji(BaseModel):
+    klasa: int = Field(description="Przewidziana etykieta klasy")
+    prawdopodobienstwo: float = Field(
+        ge=0.0,
+        le=1.0,
+        description="Prawdopodobienstwo przewidzianej klasy",
+    )
+
+
+class InformacjeOModelu(BaseModel):
+    nazwa: str = Field(description="Nazwa modelu w rejestrze")
+    wersja: int = Field(description="Numer wersji wskazywanej przez alias")
+    metryki: dict[str, float] = Field(description="Metryki jakosci modelu")
+
+
+class ZadaniePredykcjiBatch(BaseModel):
+    obserwacje: list[ZadaniePredykcji] = Field(
+        ...,
+        min_length=1,
+        description="Lista obserwacji do predykcji",
+    )
+
+
+class OdpowiedzPredykcjiBatch(BaseModel):
+    predykcje: list[OdpowiedzPredykcji] = Field(description="Lista predykcji")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Ladowanie modelu przy starcie aplikacji i sprzatanie przy zamknieciu."""
+    mlflow.set_tracking_uri(MLFLOW_URI)
+    app.state.model = mlflow.sklearn.load_model(
+        f"models:/{NAZWA_MODELU}@{ALIAS_MODELU}"
+    )
+    yield
+    app.state.model = None
+
+
+app = FastAPI(
+    title="API projektu semestralnego",
+    description="Serwowanie modelu klasyfikacyjnego z rejestru MLflow",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health")
+def health():
+    model_zaladowany = getattr(app.state, "model", None) is not None
+    return {"status": "ok", "model_zaladowany": model_zaladowany}
+
+
+@app.post("/predict", response_model=OdpowiedzPredykcji)
+def predict(zadanie: ZadaniePredykcji):
+    obserwacja = np.array(zadanie.cechy).reshape(1, -1)
+    klasa = int(app.state.model.predict(obserwacja)[0])
+    prawdopodobienstwa = app.state.model.predict_proba(obserwacja)[0]
+    return OdpowiedzPredykcji(
+        klasa=klasa,
+        prawdopodobienstwo=float(prawdopodobienstwa[klasa]),
+    )
+
+
+@app.get("/model-info", response_model=InformacjeOModelu)
+def model_info():
+    klient = MlflowClient(tracking_uri=MLFLOW_URI)
+    wersja = klient.get_model_version_by_alias(NAZWA_MODELU, ALIAS_MODELU)
+    run = klient.get_run(wersja.run_id)
+    return InformacjeOModelu(
+        nazwa=NAZWA_MODELU,
+        wersja=int(wersja.version),
+        metryki=run.data.metrics,
+    )
+
+
+@app.post("/predict-batch", response_model=OdpowiedzPredykcjiBatch)
+def predict_batch(zadanie: ZadaniePredykcjiBatch):
+    macierz = np.array([obserwacja.cechy for obserwacja in zadanie.obserwacje])
+    klasy = app.state.model.predict(macierz)
+    prawdopodobienstwa = app.state.model.predict_proba(macierz)
+    predykcje = [
+        OdpowiedzPredykcji(
+            klasa=int(klasa),
+            prawdopodobienstwo=float(wiersz[int(klasa)]),
+        )
+        for klasa, wiersz in zip(klasy, prawdopodobienstwa)
+    ]
+    return OdpowiedzPredykcjiBatch(predykcje=predykcje)

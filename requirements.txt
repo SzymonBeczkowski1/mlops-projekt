@@ -9,3 +9,5 @@ optuna-integration
 ruff
 pytest
 pre-commit
+fastapi
+uvicorn
