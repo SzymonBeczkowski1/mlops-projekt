@@ -3,11 +3,7 @@ from optuna_integration.mlflow import MLflowCallback
 
 from src.data import load_data, split_data
 from src.evaluate import evaluate_model
-from src.train import train_model
-
-STORAGE = "sqlite:///optuna.db"
-STUDY_NAME = "klasyfikator-nowotworow"
-TRACKING_URI = "http://127.0.0.1:5000"
+from src.train import STORAGE, STUDY_NAME, TRACKING_URI, train_model
 
 
 def objective(trial, X_train, X_test, y_train, y_test):

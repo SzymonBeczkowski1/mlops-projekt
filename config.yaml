@@ -1,0 +1,11 @@
+mlflow:
+  tracking_uri: http://127.0.0.1:5000
+
+model:
+  nazwa: klasyfikator-nowotworu
+  alias: champion
+  liczba_cech: 30
+
+optuna:
+  study_name: klasyfikator-nowotworow
+  storage: sqlite:///optuna.db

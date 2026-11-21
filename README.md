@@ -54,3 +54,16 @@ TotalHours        : 0,000956803
 TotalMinutes      : 0,05740818
 TotalSeconds      : 3,4444908
 TotalMilliseconds : 3444,4908
+
+
+
+
+
+Lab 6
+
+projekt-api:0.1 (jednoetapowy): 1.11 GB
+projekt-api:0.2 (wieloetapowy): 895 MB
+
+Różnica to około 210 MB, głównie pamięć podręczna pip.
+W wersji jednoetapowej pip install zostawia ją w warstwie obrazu.
+W wersji wieloetapowej pakiety instalowane są z --no-cache-dir w osobnym etapie, a do finalnego obrazu kopiowane są tylko gotowe pakiety.
