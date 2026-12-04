@@ -10,6 +10,7 @@ from mlflow.tracking import MlflowClient
 from pydantic import BaseModel, Field
 
 from src import db
+from src.wersja import pobierz_wersje
 
 # Sciezka do pliku konfiguracyjnego w katalogu glownym projektu
 SCIEZKA_KONFIGURACJI = Path(__file__).resolve().parent.parent / "config.yaml"
@@ -91,6 +92,11 @@ app = FastAPI(
 def health():
     model_zaladowany = getattr(app.state, "model", None) is not None
     return {"status": "ok", "model_zaladowany": model_zaladowany}
+
+
+@app.get("/wersja")
+def wersja():
+    return {"wersja": pobierz_wersje()}
 
 
 @app.post("/predict", response_model=OdpowiedzPredykcji)
