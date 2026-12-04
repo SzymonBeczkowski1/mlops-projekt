@@ -12,3 +12,4 @@ pre-commit
 fastapi
 uvicorn
 pyyaml
+psycopg2-binary

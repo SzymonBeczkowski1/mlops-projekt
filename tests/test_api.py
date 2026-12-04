@@ -21,6 +21,7 @@ class ModelZastepczy:
 
 
 klient = TestClient(app)
+app.state.db_dsn = None
 
 
 def test_health():
