@@ -1,0 +1,5 @@
+-r requirements-api.txt
+optuna
+ruff==0.16.8
+pytest
+httpx
