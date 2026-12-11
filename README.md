@@ -95,3 +95,9 @@ feature/endpoint-cechy -> develop -> release/1.2.0 -> main (v1.2.0) -> develop
 Bez scalenia release do develop podbicie wersji i README zostałyby tylko na main i zniknęłyby przy następnym wydaniu.
 
 Na produkcję 1.2.0, bo się nie zmienia. latest i 1.2 się przesuwają.
+
+Od scalenia do obrazu w rejestrze: 74 s przed zmianą, 107 s po (publikacja czeka na lint i testy).
+
+needs zamiast workflow_run, bo wszystko jest w jednym runie i publikacja po prostu się nie uruchomi, jak testy padną. workflow_run odpala się też po nieudanym CI, trzeba by to osobno sprawdzać, i działa tylko z pliku na main.
+
+Testy idą teraz dwa razy (CI i CD) i obraz jest ok. 30 s później, ale warto, bo do rejestru nie trafi obraz z kodu, który nie przeszedł testów.
