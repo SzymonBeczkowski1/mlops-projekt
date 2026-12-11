@@ -79,3 +79,19 @@ hotfix/history-limit -> develop
 Hotfix jest robiony od main, bo tam jest wydany kod. Na develop było już /wersja, które nie było jeszcze gotowe do wydania i weszłoby do v1.0.1 razem z poprawką.
 
 Bez scalenia hotfixa do develop błąd dalej byłby na develop i dalsza praca szłaby na zepsutym kodzie. Przy następnym wydaniu trzeba by o tej poprawce pamiętać, a jeśli ktoś zmieniłby w tym czasie /history, wyszedłby konflikt albo błąd wróciłby do main.
+
+
+Lab 9
+
+[![CD](https://github.com/SzymonBeczkowski1/mlops-projekt/actions/workflows/cd.yml/badge.svg)](https://github.com/SzymonBeczkowski1/mlops-projekt/actions/workflows/cd.yml)
+
+docker pull szymonb1/projekt-api:1.2.0
+docker run -p 8000:8000 -e MLFLOW_URI=http://host.docker.internal:5000 szymonb1/projekt-api:1.2.0
+
+Wymaga działającego MLflow (docker compose up mlflow).
+
+feature/endpoint-cechy -> develop -> release/1.2.0 -> main (v1.2.0) -> develop
+
+Bez scalenia release do develop podbicie wersji i README zostałyby tylko na main i zniknęłyby przy następnym wydaniu.
+
+Na produkcję 1.2.0, bo się nie zmienia. latest i 1.2 się przesuwają.
