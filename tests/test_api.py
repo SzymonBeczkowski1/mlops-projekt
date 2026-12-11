@@ -2,6 +2,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from src.api import LICZBA_CECH, app
+from src.wersja import WERSJA_API
 
 # Testy nie uruchamiaja mechanizmu lifespan, bo TestClient jest tworzony bez
 # konstrukcji with. Model uzyskuja przez podstawienie do app.state obiektu
@@ -29,6 +30,12 @@ def test_health():
     odpowiedz = klient.get("/health")
     assert odpowiedz.status_code == 200
     assert odpowiedz.json() == {"status": "ok", "model_zaladowany": True}
+
+
+def test_wersja():
+    odpowiedz = klient.get("/wersja")
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.json() == {"wersja": WERSJA_API}
 
 
 def test_predict():
