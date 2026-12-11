@@ -99,6 +99,11 @@ def wersja():
     return {"wersja": pobierz_wersje()}
 
 
+@app.get("/cechy")
+def cechy():
+    return {"liczba_cech": LICZBA_CECH}
+
+
 @app.post("/predict", response_model=OdpowiedzPredykcji)
 def predict(zadanie: ZadaniePredykcji):
     obserwacja = np.array(zadanie.cechy).reshape(1, -1)
