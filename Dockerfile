@@ -14,6 +14,8 @@ WORKDIR /app
 # Przeniesienie gotowych pakietow z etapu budowania
 COPY --from=builder /install /usr/local
 
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+
 # Konfiguracja i kod aplikacji
 COPY config.yaml .
 COPY src/ ./src/
