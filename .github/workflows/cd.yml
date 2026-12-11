@@ -11,8 +11,12 @@ permissions:
   contents: read
 
 jobs:
+  weryfikacja:
+    uses: ./.github/workflows/weryfikacja.yml
+
   publikacja-obrazu:
     name: Budowa, skan i publikacja obrazu
+    needs: weryfikacja
     runs-on: ubuntu-latest
 
     steps:
@@ -21,6 +25,9 @@ jobs:
 
       - name: Konfiguracja srodowiska budowania Buildx
         uses: docker/setup-buildx-action@v3
+
+      - name: Start pomiaru czasu budowy
+        run: echo "START_BUDOWY=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Budowa obrazu do skanowania
         uses: docker/build-push-action@v6
@@ -32,17 +39,37 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Koniec pomiaru czasu budowy
+        run: echo "CZAS_BUDOWY=$(( $(date +%s) - START_BUDOWY ))" >> "$GITHUB_ENV"
+
+      - name: Zliczenie podatnosci
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: projekt-api:do-skanowania
+          format: json
+          output: trivy.json
+          vuln-type: os,library
+
       - name: Skanowanie obrazu narzedziem Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: projekt-api:do-skanowania
-          format: table
+          format: sarif
+          output: trivy.sarif
+          limit-severities-for-sarif: true
           # Kod wyjscia rozny od zera przerywa caly przeplyw.
           exit-code: "1"
           # Pominiecie podatnosci, dla ktorych nie istnieje jeszcze poprawka.
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
+
+      - name: Zapis raportu skanowania
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-trivy
+          path: trivy.sarif
 
       - name: Wyznaczenie znacznikow obrazu
         id: metadane
@@ -62,6 +89,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Publikacja obrazu w rejestrze
+        id: publikacja
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -69,3 +97,27 @@ jobs:
           tags: ${{ steps.metadane.outputs.tags }}
           labels: ${{ steps.metadane.outputs.labels }}
           cache-from: type=gha
+
+      - name: Podsumowanie uruchomienia
+        if: always()
+        env:
+          ZNACZNIKI: ${{ steps.metadane.outputs.tags }}
+          PUBLIKACJA: ${{ steps.publikacja.outcome }}
+        run: |
+          {
+            echo "## Podsumowanie"
+            echo "### Opublikowane znaczniki"
+            if [ "$PUBLIKACJA" = "success" ]; then
+              echo "$ZNACZNIKI" | sed 's/^/- /'
+            else
+              echo "brak, obraz nie zostal opublikowany"
+            fi
+            echo "### Podatnosci"
+            echo "| Poziom | Liczba |"
+            echo "|---|---|"
+            if [ -f trivy.json ]; then
+              jq -r '[.Results[]?.Vulnerabilities[]?.Severity] as $s | ["CRITICAL","HIGH","MEDIUM","LOW","UNKNOWN"][] as $p | "| \($p) | \([$s[] | select(. == $p)] | length) |"' trivy.json
+            fi
+            echo "### Czas budowy"
+            echo "${CZAS_BUDOWY:-brak} s"
+          } >> "$GITHUB_STEP_SUMMARY"
