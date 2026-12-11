@@ -52,3 +52,8 @@ def test_predict_batch():
     assert odpowiedz.status_code == 200
     assert len(odpowiedz.json()["predykcje"]) == 3
     assert model.liczba_wywolan == 1
+
+
+def test_history_ujemny_limit():
+    odpowiedz = klient.get("/history?limit=-1")
+    assert odpowiedz.status_code == 422
