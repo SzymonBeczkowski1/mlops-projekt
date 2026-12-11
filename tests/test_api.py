@@ -38,6 +38,12 @@ def test_wersja():
     assert odpowiedz.json() == {"wersja": WERSJA_API}
 
 
+def test_cechy():
+    odpowiedz = klient.get("/cechy")
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.json() == {"liczba_cech": LICZBA_CECH}
+
+
 def test_predict():
     app.state.model = ModelZastepczy()
     odpowiedz = klient.post("/predict", json={"cechy": [0.0] * LICZBA_CECH})
