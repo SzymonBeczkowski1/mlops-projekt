@@ -67,3 +67,15 @@ projekt-api:0.2 (wieloetapowy): 895 MB
 Różnica to około 210 MB, głównie pamięć podręczna pip.
 W wersji jednoetapowej pip install zostawia ją w warstwie obrazu.
 W wersji wieloetapowej pakiety instalowane są z --no-cache-dir w osobnym etapie, a do finalnego obrazu kopiowane są tylko gotowe pakiety.
+
+
+Lab 8
+
+feature/pipeline-ci -> develop -> main (v1.0.0)
+feature/endpoint-wersja -> develop
+main (v1.0.0) -> hotfix/history-limit -> main (v1.0.1)
+hotfix/history-limit -> develop
+
+Hotfix jest robiony od main, bo tam jest wydany kod. Na develop było już /wersja, które nie było jeszcze gotowe do wydania i weszłoby do v1.0.1 razem z poprawką.
+
+Bez scalenia hotfixa do develop błąd dalej byłby na develop i dalsza praca szłaby na zepsutym kodzie. Przy następnym wydaniu trzeba by o tej poprawce pamiętać, a jeśli ktoś zmieniłby w tym czasie /history, wyszedłby konflikt albo błąd wróciłby do main.
