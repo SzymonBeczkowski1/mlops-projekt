@@ -5,7 +5,7 @@ from pathlib import Path
 import mlflow.sklearn
 import numpy as np
 import yaml
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from mlflow.tracking import MlflowClient
 from pydantic import BaseModel, Field
 
@@ -108,7 +108,7 @@ def predict(zadanie: ZadaniePredykcji):
 
 
 @app.get("/history")
-def historia(limit: int = 10):
+def historia(limit: int = Query(10, ge=1, le=100)):
     """Zwraca ostatnie predykcje zapisane w bazie danych."""
     if not app.state.db_dsn:
         raise HTTPException(
